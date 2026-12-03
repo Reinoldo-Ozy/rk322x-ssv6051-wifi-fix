@@ -1,0 +1,30 @@
+--- a/hwif/sdio/sdio.c	2026-12-03 14:23:38.461739102 -0300
++++ b/hwif/sdio/sdio.c	2026-12-03 14:23:38.461739102 -0300
+@@ -197,18 +197,24 @@
+ 	struct ssv6xxx_sdio_glue *glue = dev_get_drvdata(child->parent);
+ 	struct sdio_func *func;
+ 
+-    u32 data[2];
++    u32 *data;
+ 
+     ret_if_not_ready(-1);
+ 
+     func = dev_to_sdio_func(glue->dev);
+ 
+-    sdio_claim_host(func);
++    data = kmalloc(8, GFP_KERNEL);
++    if (!data)
++        return -ENOMEM;
+     data[0] = addr;
+     data[1] = buf;
+ 
+-    ret = sdio_memcpy_toio(func, glue->ioport_reg, data, sizeof(data));
++    sdio_claim_host(func);
++    ret = sdio_memcpy_toio(func, glue->ioport_reg, data, 8);
+     sdio_release_host(func);
++    kfree(data);
++    if (ret)
++        dev_dbg(child->parent, "sdio write reg addr=0x%08x ret=%d\n", addr, ret);
+ 
+ 	return ret;
+ }
