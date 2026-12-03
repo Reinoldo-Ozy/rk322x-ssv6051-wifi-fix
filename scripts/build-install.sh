@@ -28,7 +28,7 @@ install -d "$DST"
 cp -a "$HERE/driver/." "$DST/"
 
 echo "==> compilando"
-make -C "$HDR" M=drivers/net/wireless/ssv6051 modules
+make -C "$HDR" M=drivers/net/wireless/ssv6051 CONFIG_SSV6051=m modules
 
 echo "==> instalando $INST"
 [ -f "$INST" ] && [ ! -f "$INST.orig" ] && cp -a "$INST" "$INST.orig"
